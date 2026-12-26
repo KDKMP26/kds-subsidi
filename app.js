@@ -1400,3 +1400,139 @@ els.scanBtn?.addEventListener("click", async () => {
     localStorage.removeItem(STORAGE_SESSION_KEY);
   }
 })();
+
+// --- CETAK / UNDUH PDF LAPORAN RIWAYAT TRANSAKSI ---
+(function initPrintHistoryPdf() {
+  const attach = () => {
+    const printBtn = document.getElementById("printHistoryPdfBtn");
+    if (!printBtn || printBtn.dataset.bound === "1") return;
+    printBtn.dataset.bound = "1";
+
+    printBtn.addEventListener("click", () => {
+      const tbody = document.getElementById("historyRows");
+      const rows = tbody ? Array.from(tbody.querySelectorAll("tr")) : [];
+      const fromDate = document.getElementById("fromDate")?.value || "-";
+      const toDate = document.getElementById("toDate")?.value || "-";
+      const brandName = document.getElementById("brandName")?.textContent || "KDS-SUBSIDI";
+      const cashier = document.getElementById("userName")?.textContent || "Admin Koperasi";
+
+      if (!rows.length || (rows.length === 1 && rows[0].innerText.includes("Belum dimuat"))) {
+        alert("Silakan klik 'Muat Riwayat' terlebih dahulu sebelum mencetak laporan.");
+        return;
+      }
+
+      let tableHtml = "";
+      let totalQty = 0;
+
+      rows.forEach((tr, idx) => {
+        const cols = tr.querySelectorAll("td");
+        if (cols.length >= 5) {
+          const qtyVal = parseInt(cols[4].innerText.trim(), 10) || 0;
+          totalQty += qtyVal;
+          tableHtml += `
+            <tr>
+              <td style="text-align:center;">${idx + 1}</td>
+              <td>${cols[0].innerText}</td>
+              <td>${cols[1].innerText}</td>
+              <td>${cols[2].innerText}</td>
+              <td>${cols[3].innerText}</td>
+              <td style="text-align:center;">${cols[4].innerText}</td>
+            </tr>
+          `;
+        }
+      });
+
+      const todayStr = new Date().toLocaleDateString("id-ID", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+      });
+
+      const win = window.open("", "_blank", "width=900,height=650");
+      if (!win) {
+        alert("Popup diblokir browser. Izinkan popup untuk mencetak laporan PDF.");
+        return;
+      }
+
+      win.document.write(`
+        <!doctype html>
+        <html lang="id">
+        <head>
+          <meta charset="utf-8">
+          <title>Laporan Riwayat Transaksi - ${brandName}</title>
+          <style>
+            body { font-family: Arial, sans-serif; color: #111; padding: 24px; }
+            .kop { text-align: center; border-bottom: 2px solid #b42318; padding-bottom: 10px; margin-bottom: 18px; }
+            .kop h1 { margin: 0; font-size: 20px; color: #b42318; }
+            .kop p { margin: 4px 0 0; font-size: 13px; color: #444; }
+            .meta { font-size: 13px; margin-bottom: 12px; display: flex; justify-content: space-between; }
+            table { width: 100%; border-collapse: collapse; font-size: 12px; }
+            th, td { border: 1px solid #cbd5e1; padding: 8px; }
+            th { background: #f1f5f9; text-align: left; }
+            .ttd-wrap { display: flex; justify-content: space-between; margin-top: 40px; font-size: 13px; text-align: center; }
+            .ttd-box { width: 30%; }
+            .ttd-space { height: 60px; }
+            @media print { body { padding: 0; } }
+          </style>
+        </head>
+        <body>
+          <div class="kop">
+            <h1>${brandName}</h1>
+            <p>LAPORAN PERTANGGUNGJAWABAN TRANSAKSI SUBSIDI</p>
+          </div>
+          <div class="meta">
+            <span><b>Periode:</b> ${fromDate} s/d ${toDate}</span>
+            <span><b>Tanggal Cetak:</b> ${todayStr}</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:40px;text-align:center;">No</th>
+                <th>Waktu</th>
+                <th>Produk</th>
+                <th>No. KK</th>
+                <th>Nama</th>
+                <th style="width:60px;text-align:center;">Qty</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${tableHtml}
+              <tr>
+                <td colspan="5" style="text-align:right;font-weight:bold;">TOTAL UNIT TERJUAL</td>
+                <td style="text-align:center;font-weight:bold;">${totalQty}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="ttd-wrap">
+            <div class="ttd-box">
+              <div>Mengetahui,<br>Ketua KDKMP</div>
+              <div class="ttd-space"></div>
+              <div>( ___________________ )</div>
+            </div>
+            <div class="ttd-box">
+              <div>Sekretaris / Bendahara</div>
+              <div class="ttd-space"></div>
+              <div>( ___________________ )</div>
+            </div>
+            <div class="ttd-box">
+              <div>Dibuat oleh,<br>Admin / Kasir</div>
+              <div class="ttd-space"></div>
+              <div>( ${cashier} )</div>
+            </div>
+          </div>
+          <script>
+            window.onload = function() { window.print(); };
+          </script>
+        </body>
+        </html>
+      `);
+      win.document.close();
+    });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", attach);
+  } else {
+    attach();
+  }
+})();

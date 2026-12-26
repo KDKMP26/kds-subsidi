@@ -452,7 +452,12 @@
                   <label>Dari tanggal<input type="date" id="fromDate"></label>
                   <label>Sampai tanggal<input type="date" id="toDate"></label>
                 </div>
-                <button id="loadHistory" class="secondary">Muat Riwayat</button>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+                  <button id="loadHistory" class="secondary">Muat Riwayat</button>
+                  <button type="button" id="printHistoryPdfBtn" class="primary">
+                    <i class="fa-solid fa-file-pdf"></i> Cetak / Unduh PDF Laporan
+                  </button>
+                </div>
                 <div class="tablewrap">
                   <table>
                     <thead>

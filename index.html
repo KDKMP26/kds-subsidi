@@ -10,7 +10,102 @@
   <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js untuk grafik Dashboard -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <title>KDS-SUBSIDI</title>
+  <style>
+    .kdkmp-dashboard-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .kdkmp-dash-title {
+      color: #00665e;
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 4px 0;
+      letter-spacing: 0.3px;
+    }
+    .kdkmp-dash-subtitle {
+      color: #6b7280;
+      font-size: 13px;
+      font-style: italic;
+      margin: 0 0 18px 0;
+    }
+    .kdkmp-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .kdkmp-kpi-box {
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 14px 10px;
+      text-align: center;
+      background: #fafafa;
+    }
+    .kdkmp-kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1f2937;
+      margin-bottom: 2px;
+    }
+    .kdkmp-kpi-sub {
+      font-size: 10px;
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+    .kdkmp-kpi-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: #00665e;
+    }
+    .kdkmp-dash-content-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 768px) {
+      .kdkmp-dash-content-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .kdkmp-table-title {
+      color: #00665e;
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 10px 0;
+    }
+    .kdkmp-dash-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .kdkmp-dash-table th {
+      background-color: #00665e;
+      color: #ffffff;
+      padding: 8px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .kdkmp-dash-table td {
+      border: 1px solid #d1d5db;
+      padding: 7px 8px;
+      text-align: center;
+      color: #1f2937;
+    }
+    .kdkmp-chart-box {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+    }
+  </style>
 </head>
 <body>
   <header class="header-main">
@@ -146,32 +241,70 @@
           <!-- KONTEN UTAMA -->
           <div class="dash-content">
 
-            <!-- TAB 1: DASHBOARD (SEKALIGUS CEK NIK & TRANSAKSI UTAMA) -->
+            <!-- TAB 1: DASHBOARD (LAPORAN PENJUALAN KDKMP + TRANSAKSI TERBARU) -->
             <section id="dashboardTab">
-              <!-- KARTU PEMERIKSAAN NIK / NO KK & BATAS KUOTA -->
-              <div class="check-nik-card">
-                <h2>Pemeriksaan NIK / No. KK & Batas Kuota</h2>
-                <p class="card-desc">Pembeli wajib terdaftar di Anggota / Penerima. Pilih cari berdasarkan NIK atau No. KK.</p>
-                
-                <div class="search-type-toggle">
-                  <button type="button" id="btnSearchNik" class="type-btn active">Cari via NIK</button>
-                  <button type="button" id="btnSearchKk" class="type-btn">Cari via No. KK</button>
-                </div>
-
-                <div class="check-input-group">
-                  <input type="text" id="nikInputCheck" placeholder="Masukkan 16 digit NIK" maxlength="16">
-                  <button type="button" id="btnCheckNikSubmit" class="btn-check-nik">
-                    <i class="fa-solid fa-magnifying-glass"></i> Cek NIK
+              <!-- KARTU LAPORAN DASHBOARD PENJUALAN KDKMP -->
+              <div class="kdkmp-dashboard-card">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+                  <div>
+                    <h2 class="kdkmp-dash-title">DASHBOARD PENJUALAN KDKMP</h2>
+                    <p class="kdkmp-dash-subtitle">Ringkasan Kinerja Penjualan Bulanan & Distribusi Unit</p>
+                  </div>
+                  <button type="button" id="btnRefreshKdkmpDash" class="secondary" style="font-size:12px;padding:6px 12px;">
+                    <i class="fa-solid fa-rotate"></i> Perbarui Laporan
                   </button>
                 </div>
 
-                <!-- HASIL CEK / PROSES -->
-                <div id="checkResultBox" class="result-box empty-state">
-                  <div class="empty-icon-box">
-                    <i class="fa-regular fa-address-card"></i>
+                <!-- 4 KARTU KPI -->
+                <div class="kdkmp-kpi-grid">
+                  <div class="kdkmp-kpi-box">
+                    <div class="kdkmp-kpi-label">Total Transaksi</div>
+                    <div class="kdkmp-kpi-sub">Riwayat Transaksi</div>
+                    <div class="kdkmp-kpi-value" id="val-total-transaksi">0</div>
                   </div>
-                  <h3>Belum ada NIK / No. KK diperiksa</h3>
-                  <p>Ketik 16 digit NIK atau No. KK anggota terdaftar di atas untuk mengecek jatah kuota barang.</p>
+                  <div class="kdkmp-kpi-box">
+                    <div class="kdkmp-kpi-label">Unit Terjual LPG 3 KG</div>
+                    <div class="kdkmp-kpi-sub">Total Qty LPG 3 KG</div>
+                    <div class="kdkmp-kpi-value" id="val-lpg">0</div>
+                  </div>
+                  <div class="kdkmp-kpi-box">
+                    <div class="kdkmp-kpi-label">Unit Terjual MINYAK KITA</div>
+                    <div class="kdkmp-kpi-sub">Total Qty MINYAK KITA</div>
+                    <div class="kdkmp-kpi-value" id="val-minyak">0</div>
+                  </div>
+                  <div class="kdkmp-kpi-box">
+                    <div class="kdkmp-kpi-label">Total Warga Terdaftar</div>
+                    <div class="kdkmp-kpi-sub">Data Warga KDKMP</div>
+                    <div class="kdkmp-kpi-value" id="val-warga">0</div>
+                  </div>
+                </div>
+
+                <!-- TABEL RINGKASAN BULANAN & GRAFIK -->
+                <div class="kdkmp-dash-content-grid">
+                  <div>
+                    <div class="kdkmp-table-title">RINGKASAN PENJUALAN BULANAN</div>
+                    <div class="tablewrap">
+                      <table class="kdkmp-dash-table">
+                        <thead>
+                          <tr>
+                            <th>Bulan</th>
+                            <th>LPG 3 KG</th>
+                            <th>MINYAK KITA</th>
+                            <th>Total Unit</th>
+                          </tr>
+                        </thead>
+                        <tbody id="tbody-ringkasan-bulanan">
+                          <tr>
+                            <td colspan="4" style="color:#6b7280;">Memuat data...</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div class="kdkmp-chart-box">
+                    <canvas id="kdkmpChart" height="200"></canvas>
+                  </div>
                 </div>
               </div>
 
@@ -594,6 +727,131 @@
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="config.js"></script>
   <script src="app.js"></script>
+
+  <!-- SCRIPT LAPORAN DASHBOARD PENJUALAN KDKMP -->
+  <script>
+    let kdkmpChartInstance = null;
+
+    function getKdkmpApiUrl() {
+      if (typeof API_URL !== "undefined" && API_URL) return API_URL;
+      if (window.APP_CONFIG && window.APP_CONFIG.API_URL) return window.APP_CONFIG.API_URL;
+      if (window.CONFIG && window.CONFIG.API_URL) return window.CONFIG.API_URL;
+      return "";
+    }
+
+    async function muatDashboardKDKMP() {
+      const apiUrl = getKdkmpApiUrl();
+      const tbody = document.getElementById("tbody-ringkasan-bulanan");
+      if (!tbody) return;
+
+      if (!apiUrl) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color:#b42318;">URL API Apps Script belum ditemukan di config.js</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '<tr><td colspan="4" style="color:#6b7280;">Memuat data...</td></tr>';
+
+      try {
+        const res = await fetch(apiUrl, {
+          method: "POST",
+          body: JSON.stringify({ action: "getDashboard" })
+        });
+        const data = await res.json();
+
+        if (!data || !data.ok) {
+          throw new Error(data && data.message ? data.message : "Respon tidak valid");
+        }
+
+        document.getElementById("val-total-transaksi").textContent = data.totalTransaksi ?? 0;
+        document.getElementById("val-lpg").textContent = data.lpg3kg ?? 0;
+        document.getElementById("val-minyak").textContent = data.minyakKita ?? 0;
+        document.getElementById("val-warga").textContent = data.totalWarga ?? 0;
+
+        tbody.innerHTML = "";
+        const labels = [];
+        const dataLpg = [];
+        const dataMinyak = [];
+
+        if (Array.isArray(data.bulanan) && data.bulanan.length > 0) {
+          data.bulanan.forEach(row => {
+            labels.push(row.bulan);
+            dataLpg.push(Number(row.lpg || 0));
+            dataMinyak.push(Number(row.minyak || 0));
+            tbody.innerHTML += `
+              <tr>
+                <td>${row.bulan}</td>
+                <td>${row.lpg}</td>
+                <td>${row.minyak}</td>
+                <td><strong>${row.total}</strong></td>
+              </tr>
+            `;
+          });
+        } else {
+          tbody.innerHTML = '<tr><td colspan="4">Belum ada data penjualan bulanan</td></tr>';
+        }
+
+        renderGrafikKDKMP(labels, dataLpg, dataMinyak);
+      } catch (err) {
+        console.error("Gagal memuat dashboard KDKMP:", err);
+        tbody.innerHTML = '<tr><td colspan="4" style="color:#b42318;">Gagal memuat data. Pastikan Kode.gs sudah di-deploy versi baru.</td></tr>';
+      }
+    }
+
+    function renderGrafikKDKMP(labels, lpgData, minyakData) {
+      const canvas = document.getElementById("kdkmpChart");
+      if (!canvas || typeof Chart === "undefined") return;
+      const ctx = canvas.getContext("2d");
+
+      if (kdkmpChartInstance) kdkmpChartInstance.destroy();
+
+      kdkmpChartInstance = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: labels.length ? labels : ["-"],
+          datasets: [
+            {
+              label: "LPG 3 KG",
+              data: lpgData.length ? lpgData : [0],
+              borderColor: "#2563eb",
+              backgroundColor: "#2563eb",
+              tension: 0.2
+            },
+            {
+              label: "MINYAK KITA",
+              data: minyakData.length ? minyakData : [0],
+              borderColor: "#dc2626",
+              backgroundColor: "#dc2626",
+              tension: 0.2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            title: {
+              display: true,
+              text: "LPG 3 KG dan MINYAK KITA",
+              align: "start",
+              font: { size: 14 }
+            },
+            legend: { position: "top" }
+          },
+          scales: {
+            y: { beginAtZero: true }
+          }
+        }
+      });
+    }
+
+    window.addEventListener("load", () => {
+      muatDashboardKDKMP();
+      const btnRefresh = document.getElementById("btnRefreshKdkmpDash");
+      if (btnRefresh) {
+        btnRefresh.addEventListener("click", muatDashboardKDKMP);
+      }
+    });
+  </script>
+
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {

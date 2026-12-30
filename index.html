@@ -742,11 +742,6 @@
 
       tbody.innerHTML = '<tr><td colspan="4" style="color:#6b7280;">Memuat data...</td></tr>';
 
-      try {
-        const url = apiUrl + (apiUrl.includes("?") ? "&" : "?") + "action=getDashboard";
-        const res = await fetch(url);
-        const data = await res.json();
-
         if (!data || !data.ok) {
           throw new Error(data && data.message ? data.message : "Respon tidak valid");
         }
